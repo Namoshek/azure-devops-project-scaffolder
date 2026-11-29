@@ -65,7 +65,7 @@ scaffoldingSteps:
     folder: "\\CI"
 ```
 
-Place your template files under `templates/backend/`. File names and file contents both support Mustache expressions.
+Place your template files under `templates/backend/`. File paths and recognized text file contents support Mustache expressions; see [file content rendering](docs/template_authoring.md#mustache-in-file-content) for details.
 
 Code Search indexes new files within a few minutes. Once indexed, the template appears in **Project Settings → Project Scaffolding** for any project in the collection (subject to admin restrictions and access permissions).
 
@@ -74,6 +74,8 @@ Code Search indexes new files within a few minutes. Once indexed, the template a
 The full schema reference and authoring guide, including `when` expressions, file exclusions, pre/post scaffold notes, and binary file handling, is in [docs/template_authoring.md](docs/template_authoring.md).
 
 A thorough example template can be found in [examples/project-template.yml](examples/project-template.yml).
+
+An agent can help turn a local project into a template using the [create-project-template skill](.github/skills/create-project-template/SKILL.md). It analyzes the source and asks about parameters and resources without requiring Azure DevOps access.
 
 ## Admin configuration
 

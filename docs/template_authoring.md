@@ -2,6 +2,8 @@
 
 This guide explains how to create project templates for the **Project Scaffolding** Azure DevOps extension.
 
+For an interactive, local-first workflow, use the [create-project-template agent skill](../.github/skills/create-project-template/SKILL.md) to analyze an existing project and create a template without Azure DevOps access.
+
 ---
 
 ## Overview
@@ -11,7 +13,7 @@ Users can only see templates from projects they have at least read access to.
 
 When a user selects a template and fills in the parameter form, the extension executes each entry in `scaffoldingSteps` in the order defined by the template:
 
-1. **Repository** — copies files from the specified `sourcePath` subfolder (or the template root if `sourcePath` is empty), rendering all file names and content through [Mustache.js](https://mustache.github.io/).
+1. **Repository** — copies files from the specified `sourcePath` subfolder (or the template root if `sourcePath` is empty), rendering file paths and recognized text content through [Mustache.js](https://mustache.github.io/).
 2. **Service connection** — creates an ADO service endpoint, with all fields rendered through Mustache. Credential fields should reference `secret: true` parameters to ensure secure handling (see [Service Connections](#service-connections) below).
 3. **Variable group** — creates a Library variable group, with all fields rendered through Mustache. Secret variables should reference `secret: true` parameters (see [Variable Groups](#variable-groups) below).
 4. **Pipeline** — registers a YAML pipeline definition pointing to a designated file in a created repository. The referenced repository must appear earlier in `scaffoldingSteps`.
@@ -158,7 +160,7 @@ scaffoldingSteps:
   - type: pipeline
     name: "{{projectName}}-ci"
     repository: "{{projectName}}.backend" # Must match a repository name above
-    yamlPath: "pipelines/ci.yml" # Path within the target repo
+    yamlPath: "pipelines/ci.yml" # Literal path within the target repo; not Mustache-rendered
     folder: "\\CI" # Pipeline folder in ADO (optional, default is root)
 
   - type: pipeline
@@ -248,7 +250,7 @@ Note: the `project-template.yml` itself is **never** copied into the created rep
 
 ## Mustache in File Content
 
-All text files are rendered through [Mustache.js](https://mustache.github.io/). Every parameter is available as a variable.
+Recognized text files are rendered through [Mustache.js](https://mustache.github.io/). Every parameter is available as a variable.
 
 **Use `string` and `choice` parameters:**
 
@@ -272,7 +274,13 @@ File **paths and names** are also rendered:
 src/{{projectName}}.csproj   →   src/my-service.csproj
 ```
 
-Binary files (images, fonts, etc.) are copied as-is without Mustache rendering.
+The extension classifies files by path, not by inspecting their contents. It renders files with these extensions (case-insensitive):
+
+`.ts`, `.tsx`, `.js`, `.jsx`, `.json`, `.yml`, `.yaml`, `.md`, `.txt`, `.html`, `.htm`, `.css`, `.scss`, `.less`, `.xml`, `.csproj`, `.props`, `.targets`, `.sln`, `.cs`, `.fs`, `.vb`, `.py`, `.sh`, `.ps1`, `.psm1`, `.psd1`, `.tf`, `.tfvars`, `.toml`, `.ini`, `.cfg`, `.conf`, `.env`, `.gitignore`, `.gitattributes`, `.editorconfig`, and `.dockerfile`.
+
+Paths with no dot are also treated as text. The extension takes the suffix starting at the last dot in the **entire path**, so a dot in a parent folder can affect an extensionless file. Files with other suffixes are copied as binary without content rendering, even if they contain text. File paths are rendered regardless of this classification. Avoid putting placeholders in content that will not be rendered, and verify that binary files are classified correctly.
+
+Pipeline `yamlPath` is passed to Azure DevOps literally, without Mustache rendering. Keep the pipeline file and its parent directories at a fixed path inside the target repository, even when other paths are parameterized.
 
 ---
 

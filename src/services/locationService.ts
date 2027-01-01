@@ -1,5 +1,5 @@
 import * as SDK from "azure-devops-extension-sdk";
-import { CommonServiceIds, ILocationService } from "azure-devops-extension-api/Common/CommonServices";
+import { CommonServiceIds, ILocationService } from "azure-devops-extension-api/Common";
 
 /**
  * Module-level cache for the collection URL promise. Populated on the first

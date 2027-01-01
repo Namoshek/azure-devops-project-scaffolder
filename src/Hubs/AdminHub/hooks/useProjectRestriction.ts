@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { getClient } from "azure-devops-extension-api";
-import { CoreRestClient } from "azure-devops-extension-api/Core";
-import { TeamProjectReference } from "azure-devops-extension-api/Core/Core";
+import { CoreRestClient, TeamProjectReference } from "azure-devops-extension-api/Core";
 import {
   getRestrictedProjects,
   setRestrictedProjects,
